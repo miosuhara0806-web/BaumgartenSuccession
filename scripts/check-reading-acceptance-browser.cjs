@@ -27,7 +27,7 @@ const path = require('node:path');
       return{slot:await s.getSlot('auto'),reader:await s.getReaderProfile(),revision:await s.getRevision()};
     });
   }
-  async function resume(page){await page.reload();await click(page,'continue');await click(page,'accept-confirm');}
+  async function resume(page){await page.reload(); await page.locator('[data-action="title-enter"]').click();await click(page,'continue');await click(page,'accept-confirm');}
   async function seed(page,run){
     await page.evaluate(async run=>{
       const{createStorage}=await import('./src/storage.js');
@@ -88,7 +88,7 @@ const path = require('node:path');
       const context=await browser.newContext({viewport});const page=await context.newPage();
       page.on('pageerror',error=>report.errors.push(error.message));
       const name=content.commanders[commanderId].name;
-      await page.goto(url);await click(page,'new');
+      await page.goto(url); await page.locator('[data-action="title-enter"]').click();await click(page,'new');
       assert.equal(await page.locator('.event-cg').count(),0);
       await click(page,'ack-page');
       assert.equal(await page.locator('.event-cg').count(),0);

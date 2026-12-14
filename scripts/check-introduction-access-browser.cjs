@@ -34,7 +34,7 @@ const path = require('node:path');
       const s = createStorage({ validateRun: r => validateRun(r, contentForRun(r)) });
       await s.commitAuto(run, { expectedRevision: await s.getRevision(), readTextKeys });
     }, { run, readTextKeys });
-    await page.reload(); await click(page, 'continue'); await click(page, 'accept-confirm');
+    await page.reload(); await page.locator('[data-action="title-enter"]').click(); await click(page, 'continue'); await click(page, 'accept-confirm');
   }
   async function available(page, expected) {
     const ordered = Object.keys(content.trials).filter(id => expected.includes(id));
@@ -59,7 +59,7 @@ const path = require('node:path');
     ]) {
       const context = await browser.newContext({ viewport }); const page = await context.newPage();
       page.on('pageerror', error => report.errors.push(error.message));
-      await page.goto(url);
+      await page.goto(url); await page.locator('[data-action="title-enter"]').click();
       // Preexisting common reading includes every introduction.
       const keys = Object.values(content.trials).flatMap(t => content.scenes[t.introductionSceneId].blocks.map(id => `${id}@${content.textBlocks[id].textRevision}`));
       let r = h.start(h.defaultParty, commanderId); await seed(page, r, keys); await available(page, []);

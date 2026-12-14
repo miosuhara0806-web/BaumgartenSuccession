@@ -23,6 +23,8 @@ let slots = { auto:null, manual1:null, manual2:null, manual3:null };
 let revision;
 let slotsRevision;
 let title = true;
+let showTitleIllustration = true;
+let switchingTitle = false;
 let ready = false;
 let busy = false;
 let error = '';
@@ -190,11 +192,59 @@ function positionLabel(state) {
 function header() {
   return `<header class="app-header"><button class="brand" data-action="title"><img class="seal" src="./src/assets/icons/life-tree-48.png" width="38" height="38" alt="" aria-hidden="true"><span>バウムガルテン王国の継承戦</span></button><div class="header-tools"><span class="save-light">${busy?'保存中…':pending?'未保存':run?'自動保存済み':content.officialEnding?'BAUMGARTEN':'ALBA / PROTOTYPE'}</span><button class="text-button" data-action="saves" ${!ready?'disabled':''}>${title?'ロード':'セーブ / ロード'}</button></div></header>`;
 }
-function treeArt() {
-  return '<img class="kingdom-emblem" src="./src/assets/kingdom-emblem.svg" width="360" height="420" alt="" aria-hidden="true">';
+function titleIllustrationPage() {
+  return `<main class="title-entry title-illustration">
+    <button type="button" class="title-enter" data-action="title-enter" aria-describedby="title-enter-hint">
+      <img src="./src/assets/title-no-buttons.webp" width="1536" height="864" alt="バウムガルテン王国の継承戦">
+      <span id="title-enter-hint">画面をタップして進む</span>
+    </button>
+  </main>`;
 }
 function titlePage() {
-  return `<main class="title-page"><div class="title-copy"><div class="title-emblem" aria-hidden="true">${treeArt()}</div><p class="eyebrow">王国史の、一頁へ。</p><h1><span class="title-name">バウムガルテン王国の</span><span class="title-war">継承戦</span></h1><div class="title-flourish" aria-hidden="true"><span>✦</span></div><p class="lead">誰を連れているかで、<br>同じ国でも、見えるものが変わる。</p><p class="small muted">2人の指揮官、8人の同行候補。<br>編成と情報、現場での判断から紡ぐストラテジーADV。</p><nav class="title-menu" aria-label="タイトルメニュー">${button('<span>はじめから</span><span>→</span>','new',!ready?'disabled':'','primary')}${button('<span>つづきから</span><span>オートセーブ</span>','continue',!slots.auto||!ready?'disabled':'')}${button('<span>ロード</span><span>保存した旅を開く</span>','saves',!ready?'disabled':'')}${chronicles.length?button('<span>王国史</span><span>過去の継承を読む</span>','chronicles',!ready?'disabled':''):''}</nav>${chronicleError?`<p class="small muted" role="status">${esc(chronicleError)} ${button('再読込み','chronicles-refresh','','compact')}</p>`:''}${fixtureNote()}<p class="small muted" style="margin-top:15px">操作の目安：名前のカードを開き、詳細から同行者を選びます。</p></div><div class="title-art" aria-hidden="true"><div class="title-art-top">BAUMGARTEN · KINGDOM CHRONICLE</div>${treeArt()}<div class="title-art-label">${content.prologue?'王国を巡る、ふたりの継承戦':'第一の訪問地　アルバ'}</div></div></main>`;
+  return `<main class="title-entry title-page">
+    <div class="palace-menu">
+      <img class="menu-emblem" src="./src/assets/kingdom-emblem.svg" width="360" height="420" alt="">
+      <h1 tabindex="-1">バウムガルテン王国の<span>継承戦</span></h1>
+      <p class="lead">誰を連れているかで、<br>同じ国でも、見えるものが変わる。</p>
+      <nav class="title-menu" aria-label="タイトルメニュー">
+        ${button('<span>はじめから</span>','new',!ready?'disabled':'','primary')}
+        ${button('<span>つづきから</span><small>オートセーブ</small>','continue',!slots.auto||!ready?'disabled':'')}
+        ${button('<span>ロード</span><small>保存した旅を開く</small>','saves',!ready?'disabled':'')}
+        ${chronicles.length?button('<span>王国史</span><small>過去の継承を読む</small>','chronicles',!ready?'disabled':''):''}
+      </nav>
+      ${chronicleError?`<p class="menu-note" role="status">${esc(chronicleError)} ${button('再読込み','chronicles-refresh','','compact')}</p>`:''}
+      ${fixtureNote()}
+      <p class="menu-note">2人の指揮官、8人の同行候補。<br>編成と情報、現場での判断から紡ぐストラテジーADV。</p>
+      <p class="menu-note">名前のカードを開き、詳細から同行者を選びます。</p>
+      ${button('タイトルイラストに戻る','title-illustration','','menu-back')}
+    </div>
+  </main>`;
+}
+async function switchTitleView(illustration) {
+  if(!title || chronicleScreen || modal || switchingTitle || showTitleIllustration===illustration) return;
+  switchingTitle=true;
+  const animate=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const outgoing=app.querySelector('.title-entry');
+  let incoming;
+  try {
+    if(animate && outgoing?.animate) {
+      outgoing.inert=true;
+      await outgoing.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-in',fill:'forwards'}).finished;
+    }
+    showTitleIllustration=illustration;
+    render();
+    window.scrollTo({top:0,behavior:'instant'});
+    incoming=app.querySelector('.title-entry');
+    if(animate && incoming?.animate) {
+      incoming.inert=true;
+      await incoming.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'}).finished;
+    }
+  } finally {
+    if(outgoing) outgoing.inert=false;
+    if(incoming) incoming.inert=false;
+    switchingTitle=false;
+  }
+  incoming?.querySelector(illustration?'[data-action="title-enter"]':'h1')?.focus({preventScroll:true});
 }
 function pageHeading(kicker, heading, body='', actions='') {
   return `<div class="page-heading"><div><p class="eyebrow">${kicker}</p><h1>${heading}</h1>${body?`<p class="muted small">${body}</p>`:''}</div>${actions?`<div class="button-row">${actions}</div>`:''}</div>`;
@@ -519,7 +569,7 @@ function render() {
   if(previewRun) run=previewRun;
   let body='';
   if(title&&chronicleScreen) body=chroniclesPage();
-  else if(title||!run) body=titlePage();
+  else if(title||!run) body=showTitleIllustration?titleIllustrationPage():titlePage();
   else {
     switch(run.position.phase) {
       case 'commanderSelection': body=commanderPage(); break;
@@ -536,7 +586,8 @@ function render() {
   }
   if(previewRun) run=liveRun;
   const atFin=!title&&run?.position.phase==='completed'&&content.officialEnding;
-  app.innerHTML=(atFin?'':header())+(error?`<div class="error-banner" role="alert"><p>${esc(error)}</p><div class="button-row">${button('再試行','retry','', 'compact')}${ready?button('保存済みをロード','saves','','compact'):''}</div></div>`:'')+body+(!title&&!atFin?`<footer class="footer-note">${content.officialEnding?'バウムガルテン王国の継承戦':'バウムガルテン王国の継承戦 / v0.3 基盤試作 · 正式な王国史は作成されません。'}</footer>`:'')+modalMarkup()+(!atFin&&toast?`<div class="toast" role="status">${esc(toast)}</div>`:'')+(busy?'<div class="busy-corner" role="status">保存しています…</div>':'');
+  const standaloneTitle=title&&!chronicleScreen;
+  app.innerHTML=(atFin||standaloneTitle?'':header())+(error?`<div class="error-banner" role="alert"><p>${esc(error)}</p><div class="button-row">${button('再試行','retry','', 'compact')}${ready?button('保存済みをロード','saves','','compact'):''}</div></div>`:'')+body+(!title&&!atFin?`<footer class="footer-note">${content.officialEnding?'バウムガルテン王国の継承戦':'バウムガルテン王国の継承戦 / v0.3 基盤試作 · 正式な王国史は作成されません。'}</footer>`:'')+modalMarkup()+(!atFin&&toast?`<div class="toast" role="status">${esc(toast)}</div>`:'')+(busy?'<div class="busy-corner" role="status">保存しています…</div>':'');
   if(busy) app.querySelectorAll('button').forEach(b=>b.disabled=true);
   const conversationText=app.querySelector('.conversation-text');
   if(conversationScrollId && conversationText?.dataset?.conversationId===conversationScrollId) {
@@ -684,7 +735,9 @@ async function handle(action,id) {
   if(busy) return;
   if(pending&&!['saves','load-slot','accept-confirm','cancel-confirm','close-modal','retry','memo','log','profile'].includes(action)) return;
   switch(action) {
-    case 'fin-title': if(run?.position.phase==='completed'&&content.officialEnding){title=true;modal=null;chronicleScreen=null;readingSession='';readingHistory=[];readingPreviewIndex=null;await refreshChronicles();render();} break;
+    case 'title-enter': await switchTitleView(false); break;
+    case 'title-illustration': await switchTitleView(true); break;
+    case 'fin-title': if(run?.position.phase==='completed'&&content.officialEnding){title=true;showTitleIllustration=false;modal=null;chronicleScreen=null;readingSession='';readingHistory=[];readingPreviewIndex=null;await refreshChronicles();render();} break;
     case 'chronicles': await openChronicles(); break;
     case 'chronicle-detail':
       if(title&&chronicles.some(r=>r.completionKey===id)) {chronicleScroll=window.scrollY||0;chronicleScreen={key:id};render();window.scrollTo({top:0,behavior:'instant'});app.querySelector('.chronicle-page h1')?.focus?.({preventScroll:true});} break;
@@ -703,7 +756,7 @@ async function handle(action,id) {
       confirmDialog('つづきから','<p>オートセーブした地点から旅を再開します。</p>',()=>load('auto'),'再開する'); break;
     case 'title':
       if(title&&chronicleScreen) {chronicleScreen=null;render();}
-      else if(!title) confirmDialog('タイトルへ戻る','<p>現在の進行はオートセーブされています。タイトルへ戻りますか。</p>',async()=>{modal=null;title=true;chronicleScreen=null;await refreshChronicles();render();},'タイトルへ'); break;
+      else if(!title) confirmDialog('タイトルへ戻る','<p>現在の進行はオートセーブされています。タイトルへ戻りますか。</p>',async()=>{modal=null;title=true;showTitleIllustration=false;chronicleScreen=null;await refreshChronicles();render();},'タイトルへ'); break;
     case 'select-commander': await perform({type:'SELECT_COMMANDER',commanderId:id}); break;
     case 'tutorial-location': await perform({type:'INSPECT_TUTORIAL_LOCATION',locationId:id}); break;
     case 'tutorial-choice': await perform({type:'DECIDE_TUTORIAL',choiceId:id}); break;
@@ -769,6 +822,10 @@ app.addEventListener('click', event=>{
   handle(target.dataset.action,target.dataset.id).catch(e=>{error=e.message;busy=false;render();});
 });
 document.addEventListener('keydown',event=>{
+  if(!modal && !event.repeat && (event.key==='Enter'||event.key===' ') && document.activeElement===document.body) {
+    const enter=app.querySelector('[data-action="title-enter"]');
+    if(enter && !enter.disabled) {event.preventDefault();enter.click();}
+  }
   if(!modal||busy) return;
   if(event.key==='Escape') {event.preventDefault();handle('close-modal');}
   if(event.key==='Tab') {

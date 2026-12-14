@@ -51,7 +51,7 @@ const path = require('node:path');
         page.on('pageerror',e=>report.errors.push(e.message));
         page.on('requestfailed',r=>report.failedRequests.push({url:r.url().slice(0,180),error:r.failure()?.errorText}));
         page.on('console',m=>{if(m.type()==='error') report.errors.push(m.text());});
-        await page.goto(url);
+        await page.goto(url); await page.locator('[data-action="title-enter"]').click();
         if(normal) {
           await click(page,'new');while(await page.locator('[data-action="ack"]').count()) await click(page,'ack');
           await click(page,'select-commander',region==='hexerei'?'commander.rosemond':'commander.alphonse');
@@ -92,7 +92,7 @@ const path = require('node:path');
               await page.locator('.conversation-text').evaluate(el=>{el.scrollTop=0;});
               await page.screenshot({path:path.join(out,`${label}-${region}-start.png`),fullPage:true});
               // Reload while unconfirmed must not grant read status or memo.
-              await page.reload();await click(page,'continue');await click(page,'accept-confirm');
+              await page.reload(); await page.locator('[data-action="title-enter"]').click();await click(page,'continue');await click(page,'accept-confirm');
               assert.deepEqual(await page.locator('.conversation-text p').allTextContents(),row.lines);
               assert.equal((await state(page)).run.acquiredInformation[memoId],undefined);
               await page.locator('.conversation-text').evaluate(el=>{el.scrollTop=el.scrollHeight;});
