@@ -35,7 +35,7 @@ const path = require('node:path');
     });
   }
   async function resume(page) {
-    await page.reload(); await click(page, 'continue'); await click(page, 'accept-confirm');
+    await page.reload(); await page.locator('[data-action="title-enter"]').click(); await click(page, 'continue'); await click(page, 'accept-confirm');
   }
   async function install(page, run) {
     await page.evaluate(async r => {
@@ -56,7 +56,7 @@ const path = require('node:path');
       const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
       const page = await context.newPage();
       page.on('pageerror', e => report.errors.push(`${size}: ${e.message}`));
-      await page.goto(process.env.GUIDANCE_BROWSER_URL || 'http://127.0.0.1:4173/');
+      await page.goto(process.env.GUIDANCE_BROWSER_URL || 'http://127.0.0.1:4173/'); await page.locator('[data-action="title-enter"]').click();
       await page.locator(q('new')).waitFor();
       for (const r of [start, two, reunion]) {
         await install(page, r);

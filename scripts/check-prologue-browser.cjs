@@ -39,7 +39,7 @@ const path = require('node:path');
     await resume(page);
   }
   async function resume(page) {
-    await page.reload(); await click(page, 'continue'); await click(page, 'accept-confirm');
+    await page.reload(); await page.locator('[data-action="title-enter"]').click(); await click(page, 'continue'); await click(page, 'accept-confirm');
   }
   async function read(page) {
     for (let i = 0; await page.locator(query('ack')).count(); i++) {
@@ -57,7 +57,7 @@ const path = require('node:path');
     ]) {
       const ctx = await browser.newContext({ viewport }); const page = await ctx.newPage();
       page.on('pageerror', error => report.errors.push(error.message));
-      await page.goto(url); await click(page, 'new');
+      await page.goto(url); await page.locator('[data-action="title-enter"]').click(); await click(page, 'new');
       assert.equal(await page.locator('.speaker').textContent(), '記録');
       await click(page, 'ack'); await click(page, 'ack');
       assert.equal(await page.locator('.speaker').textContent(), '現王');

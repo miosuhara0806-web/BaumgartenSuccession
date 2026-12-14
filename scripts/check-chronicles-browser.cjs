@@ -26,14 +26,14 @@ const path=require('node:path');
     const s=createStorage({contentStatus:'reviewed',validateRun:r=>e.validateRun(r,contentForRun(r))});
     if(complete){const pack=contentForRun(run);const next=e.transition(run,{type:'ACK_TEXT'},pack);await s.recordCompletion(next,e.buildEndingRecord(next,pack),{expectedRevision:await s.getRevision()});}
     else await s.commitAuto(run,{expectedRevision:await s.getRevision()});
-  },{run,complete});await page.reload();await page.locator(q('new')).waitFor();}
+  },{run,complete});await page.reload(); await page.locator('[data-action="title-enter"]').click();await page.locator(q('new')).waitFor();}
   async function layout(page){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
   async function facts(locator){return locator.locator('.chronicle-facts > div').evaluateAll(rows=>Object.fromEntries(rows.map(el=>[el.querySelector('dt').textContent,el.querySelector('dd').textContent])));}
   try{
     for(const[size,viewport]of[['pc',{width:1440,height:1000}],['mobile',{width:390,height:844}],['narrow',{width:320,height:740}]]){
       const context=await browser.newContext({viewport,reducedMotion:'reduce'}),page=await context.newPage();
       page.on('pageerror',e=>report.errors.push(`${size}: ${e.message}`));
-      await page.goto(process.env.CHRONICLES_BROWSER_URL||'http://127.0.0.1:4173/');await page.locator(q('new')).waitFor();
+      await page.goto(process.env.CHRONICLES_BROWSER_URL||'http://127.0.0.1:4173/'); await page.locator('[data-action="title-enter"]').click();await page.locator(q('new')).waitFor();
       assert.equal(await page.locator(q('chronicles')).count(),0);
       await install(page,rose71);await click(page,'continue');await click(page,'accept-confirm');await click(page,'ack-page');
       await page.locator('.fin-page').waitFor();await click(page,'fin-title');assert.equal(await page.locator(q('chronicles')).count(),1);
@@ -108,7 +108,7 @@ const path=require('node:path');
           tx.objectStore('chronicles').put({...base,id:'speaker-fallback',completionKey:'speaker-fallback',ensembleAfterwordSnapshot:'未照合の保存本文。\n\n「はい」'},'speaker-fallback');
           tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}finally{db.close();}
       });
-      await page.reload();await page.locator(q('new')).waitFor();
+      await page.reload(); await page.locator('[data-action="title-enter"]').click();await page.locator(q('new')).waitFor();
       const fallbackBefore=await snapshot(page);
       await click(page,'chronicles');await click(page,'chronicle-detail','speaker-fallback');
       const fallback=page.locator('.chronicle-text').nth(1);await fallback.locator('summary').click();

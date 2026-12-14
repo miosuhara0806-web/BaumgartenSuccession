@@ -19,7 +19,7 @@ const path=require('node:path');
     const s=createStorage({validateRun:r=>validateRun(r,contentForRun(r))});
     return{run:(await s.getSlot('auto')).run,reader:await s.getReaderProfile(),revision:await s.getRevision(),records:await s.listChronicles()};
   });}
-  async function resume(page){await page.reload();await click(page,'continue');await click(page,'accept-confirm');}
+  async function resume(page){await page.reload(); await page.locator('[data-action="title-enter"]').click();await click(page,'continue');await click(page,'accept-confirm');}
   async function layout(page){assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
   try {
     for(const [size,viewport]of process.env.ENDING_BROWSER_NARROW==='1'?[['narrow',{width:320,height:740}]]:[['pc',{width:1440,height:1000}],['mobile',{width:390,height:844}]])
@@ -29,7 +29,7 @@ const path=require('node:path');
       const label=`${size}-${commanderId.split('.')[1]}-${score}`;
       const context=await browser.newContext({viewport,reducedMotion:report.scenarios.length===0?'no-preference':'reduce'});
       const page=await context.newPage();page.on('pageerror',error=>report.errors.push(`${label}: ${error.message}`));
-      await page.goto(url);await page.locator(q('new')).waitFor();
+      await page.goto(url); await page.locator('[data-action="title-enter"]').click();await page.locator(q('new')).waitFor();
       const initial=endingRun(score,commanderId,content);
       await page.evaluate(async run=>{
         const{createStorage}=await import('./src/storage.js');const{validateRun}=await import('./src/engine.js');const{contentForRun}=await import('./src/content/catalog.js');

@@ -85,7 +85,7 @@ const path = require('node:path');
       const s = createStorage({ validateRun: r => validateRun(r, contentForRun(r)) });
       await s.commitAuto(run, { expectedRevision: await s.getRevision() });
     }, run);
-    await page.reload(); await click(page, 'continue'); await click(page, 'accept-confirm');
+    await page.reload(); await page.locator('[data-action="title-enter"]').click(); await click(page, 'continue'); await click(page, 'accept-confirm');
   }
   async function typography(page) {
     return page.evaluate(() => {
@@ -116,7 +116,7 @@ const path = require('node:path');
       const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
       const page = await context.newPage();
       page.on('pageerror', error => report.errors.push(error.message));
-      await page.goto(process.env.NARRATION_BROWSER_URL || 'http://127.0.0.1:4173/');
+      await page.goto(process.env.NARRATION_BROWSER_URL || 'http://127.0.0.1:4173/'); await page.locator('[data-action="title-enter"]').click();
       await page.locator('[data-action="new"]').waitFor();
       const selectors = new Set();
       for (const sample of samples(commanderId)) {

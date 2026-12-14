@@ -60,7 +60,7 @@ const path = require('node:path');
       const s = createStorage({ contentStatus:'reviewed', validateRun:r => validateRun(r, contentForRun(r)) });
       await s.commitAuto(run, { expectedRevision:await s.getRevision(), readTextKeys:keys });
     }, sample);
-    await page.reload(); await click(page, 'continue'); await click(page, 'accept-confirm');
+    await page.reload(); await page.locator('[data-action="title-enter"]').click(); await click(page, 'continue'); await click(page, 'accept-confirm');
   }
   async function inspect(page, sample, selector, width) {
     const article = page.locator(selector);
@@ -105,7 +105,7 @@ const path = require('node:path');
         const context = await browser.newContext({ viewport, reducedMotion:'reduce' });
         const page = await context.newPage();
         page.on('pageerror', error => report.errors.push(error.message));
-        await page.goto(url); await page.locator('[data-action="new"]').waitFor();
+        await page.goto(url); await page.locator('[data-action="title-enter"]').click(); await page.locator('[data-action="new"]').waitFor();
         await page.evaluate(async ({ completed, record }) => {
           const { createStorage } = await import('./src/storage.js');
           const { contentForRun } = await import('./src/content/catalog.js');

@@ -30,7 +30,7 @@ const { pathToFileURL } = require('node:url');
     assert.equal(await page.locator('.error-banner').count(), 0);
   }
   async function resume(page) {
-    await page.reload(); await page.locator('[data-action="continue"]').waitFor();
+    await page.reload(); await page.locator('[data-action="title-enter"]').click(); await page.locator('[data-action="continue"]').waitFor();
     await click(page, 'continue'); await click(page, 'accept-confirm');
   }
   async function save(page, slot) { await click(page,'saves'); await click(page,'save-slot',slot); }
@@ -40,7 +40,7 @@ const { pathToFileURL } = require('node:url');
     assert.ok(layout.scroll <= layout.width + 1, JSON.stringify(layout));
   }
   async function start(page, commander) {
-    await page.goto(url); await click(page,'new');
+    await page.goto(url); await page.locator('[data-action="title-enter"]').click(); await click(page,'new');
     await page.locator('[data-action="ack"]').waitFor();
     while (await page.locator('[data-action="ack"]').count()) await click(page,'ack');
     await click(page,'select-commander',`commander.${commander}`);

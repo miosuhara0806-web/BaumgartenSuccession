@@ -42,99 +42,98 @@
   font-display: swap;
   src: url('./assets/fonts/shippori-mincho-title-600.woff2') format('woff2');
 }
-.title-page {
-  --title-logo: 'Kaisei Decol Logo', 'Shippori Mincho Title', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
-  --title-serif: 'Shippori Mincho Title', 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif CJK JP', serif;
-  --title-blue: #1b3858;
-  --title-gold: #a18149;
-  position: relative;
-  isolation: isolate;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  padding: 64px 7vw;
-  color: var(--title-blue);
-  background: radial-gradient(ellipse at 70% 25%, #fffdf7 0, #f5f1e7 70%);
+#app:has(> .title-entry) { background: #071c21; }
+.title-entry { min-height: 100dvh; }
+.title-illustration { display: grid; }
+.title-enter {
+  display: grid;
+  grid-template-rows: minmax(0, auto) auto;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(8px, 2dvh, 18px);
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #e5d0a2;
 }
-.title-page::before, .title-page::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
+.title-enter picture { display: grid; justify-items: center; width: 100%; }
+.title-enter img {
+  display: block;
+  width: min(100%, 1536px, calc((100dvh - 72px) * 16 / 9));
+  height: auto;
 }
-.title-page::before {
-  inset: 22px;
-  border: 1px solid #b79b664f;
-  background: linear-gradient(#ac8547, #ac8547) left top / 34px 1px no-repeat,
-    linear-gradient(#ac8547, #ac8547) left top / 1px 34px no-repeat,
-    linear-gradient(#ac8547, #ac8547) right bottom / 34px 1px no-repeat,
-    linear-gradient(#ac8547, #ac8547) right bottom / 1px 34px no-repeat;
+.title-enter span { padding: 4px 12px; font-size: .85rem; letter-spacing: .12em; }
+.title-enter:focus-visible { outline-offset: -5px; }
+@media (orientation: portrait) {
+  .title-enter { grid-template-rows: minmax(0, auto); gap: 0; padding: 0; }
+  .title-enter img {
+    width: auto;
+    max-width: 100%;
+    max-height: 100dvh;
+  }
+  #title-enter-hint { display: none; }
 }
-.title-page::after {
-  inset: 0;
-  background: url('./assets/kingdom-map-watermark.svg') center / cover no-repeat;
-  opacity: .075;
+
+.title-entry.title-page {
+  display: grid;
+  grid-template-columns: minmax(0, 560px);
+  place-content: center;
+  gap: 0;
+  max-width: none;
+  min-height: 100dvh;
+  padding: clamp(14px, 4vw, 42px);
+  color: #f8ebcc;
+  background: radial-gradient(ellipse at center top, #215354, #102f35 60%, #081e24);
 }
-.title-copy { min-width: 0; position: relative; }
-.title-copy .eyebrow { font-family: var(--title-serif); font-weight: 400; font-size: .8rem; color: #80653f; letter-spacing: .18em; }
-.title-copy h1 { font-family: var(--title-logo); font-weight: 700; margin-bottom: 12px; line-height: 1.6; }
-.title-name { display: block; font-size: clamp(1.35rem, 2.3vw, 2.15rem); letter-spacing: .05em; }
-.title-war { display: block; font-size: clamp(2.9rem, 5.2vw, 4.6rem); letter-spacing: .2em; line-height: 1.5; }
-.title-flourish { display: flex; align-items: center; gap: 14px; max-width: 320px; margin: 14px 0 25px; color: var(--title-gold); font-size: .8rem; }
-.title-flourish::before, .title-flourish::after { content: ""; height: 1px; background: #b79b6680; }
-.title-flourish::before { width: 32px; }
-.title-flourish::after { flex: 1; background: linear-gradient(90deg, #b79b6680, transparent); }
-.title-copy .lead { font-family: var(--title-serif); font-weight: 400; line-height: 2.1; letter-spacing: .025em; color: #40536a; margin-bottom: 22px; }
-.title-copy .muted { color: #5d6872; }
-.title-menu { max-width: 410px; gap: 11px; margin: 27px 0; }
-.title-menu .button {
-  min-height: 56px;
-  padding: 14px 20px;
-  color: var(--title-blue);
-  border-color: #b5a17f85;
-  background: #fffdf6e8;
-  box-shadow: 0 2px 6px #1b385807;
+.palace-menu {
+  margin: 0;
+  padding: clamp(18px, 5vw, 40px);
+  text-align: center;
+  border: 1px solid #ad925e;
+  box-shadow: inset 0 0 0 4px #102e33, inset 0 0 0 5px #ad925e55, 0 18px 55px #050e1750;
+  background: #0e2d34e8;
 }
-.title-menu .button.primary { color: #fff8e7; background: var(--title-blue); border-color: var(--title-blue); box-shadow: inset 0 0 0 3px #1b3858, inset 0 0 0 4px #cfb57760; }
-.title-menu .button:hover:not(:disabled) { background: #eee9dc; border-color: var(--title-gold); }
-.title-menu .button.primary:hover:not(:disabled) { background: #284b71; }
-.title-menu .button span:last-child { opacity: 1; font-size: .76rem; }
-.title-menu .button:disabled { opacity: 1; color: #747879; border-color: #d5cebf; background: #ece9e2; box-shadow: none; }
-.title-copy .fixture-note { background: #f0ebdeeb; border-color: #ddd2bc; }
-.title-emblem { display: none; }
-.title-art {
-  min-height: 555px;
-  background: radial-gradient(ellipse at 50% 35%, #284b70, #122e4a 80%);
-  box-shadow: 0 16px 40px #17334e12;
-  color: #dfc994;
-  padding: 68px 30px;
+.menu-emblem { display: block; width: clamp(52px, 10dvh, 82px); height: auto; margin: 0 auto 10px; }
+.palace-menu h1 {
+  margin: 0 0 12px;
+  color: #eedbb0;
+  font: 700 clamp(1.14rem, 4.8vw, 1.65rem)/1.5 'Kaisei Decol Logo', var(--serif);
 }
-.title-art::before { border-color: #c6ad7466; }
-.title-art::after { border-color: #c6ad7433; }
-.title-art .kingdom-emblem { display: block; width: min(100%, 360px); height: auto; }
-.title-art-top { top: 43px; font-size: .6rem; letter-spacing: .22em; color: #d3c098; }
-.title-art-label { bottom: 36px; font-size: .78rem; letter-spacing: .25em; }
-@media (max-width: 1000px) and (min-width: 761px) {
-  .title-page { padding: 54px 5vw; gap: 32px; }
-  .title-art { min-height: 470px; padding: 70px 22px; }
-  .title-art-top { font-size: .52rem; letter-spacing: .12em; }
+.palace-menu h1:focus { outline: none; }
+.palace-menu h1 span { display: block; font-size: 1.5em; letter-spacing: .15em; }
+.palace-menu .lead {
+  margin: 0;
+  color: #e6dbc3;
+  font-family: 'Shippori Mincho Title', var(--serif);
+  line-height: 1.85;
 }
-@media (max-width: 760px) {
-  .title-page { grid-template-columns: minmax(0, 1fr); padding: 32px 29px 35px; gap: 0; min-height: calc(100dvh - 66px); }
-  .title-page::before { inset: 12px; }
-  .title-page::after { background-position: 54% top; background-size: auto 760px; opacity: .065; }
-  .title-emblem { display: block; margin: 0 0 17px; }
-  .title-emblem .kingdom-emblem { display: block; width: 86px; height: auto; }
-  .title-copy .eyebrow { font-size: .76rem; margin-bottom: 10px; }
-  .title-copy h1 { margin-bottom: 10px; }
-  .title-name { font-size: clamp(1.22rem, 5.5vw, 1.85rem); letter-spacing: .03em; }
-  .title-war { font-size: clamp(2.9rem, 12vw, 4rem); letter-spacing: .2em; }
-  .title-flourish { margin: 12px 0 20px; }
-  .title-copy .lead { font-size: .97rem; margin-bottom: 20px; }
-  .title-copy .small { font-size: .8rem; }
-  .title-copy .fixture-note { font-size: .72rem; }
-  .title-menu { max-width: none; margin: 23px 0; }
-  .title-menu .button { min-height: 56px; padding: 14px 17px; }
-  .title-art { display: none; }
+.palace-menu .title-menu { max-width: none; gap: 8px; margin: 18px 0; }
+.palace-menu .title-menu .button {
+  align-items: center;
+  column-gap: 8px;
+  min-height: 48px;
+  padding: 9px 13px;
+  border-color: #bda271;
+  background: #163d42;
+  color: #faedce;
 }
+.palace-menu .title-menu .button.primary { background: #2d574f; }
+.palace-menu .title-menu .button:hover:not(:disabled) { background: #3a6057; }
+.palace-menu .title-menu .button:disabled { opacity: .55; }
+.palace-menu .title-menu .button span { font-family: var(--serif); font-weight: 600; opacity: 1; }
+.palace-menu .title-menu small { font-size: .73rem; color: #decfae; }
+.menu-note { margin: 0 0 5px; color: #dbcfb7; font-size: .8rem; }
+.palace-menu .menu-back {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-color: transparent;
+  background: transparent;
+  color: #e6cc97;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.palace-menu .menu-back:hover { background: #22484a; border-color: #bda271; }
 
 /* Preserved from the 2026-10-16 continuous novel presentation. */
 .novel-text {
