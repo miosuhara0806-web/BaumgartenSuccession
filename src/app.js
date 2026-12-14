@@ -195,7 +195,10 @@ function header() {
 function titleIllustrationPage() {
   return `<main class="title-entry title-illustration">
     <button type="button" class="title-enter" data-action="title-enter" aria-describedby="title-enter-hint">
-      <img src="./src/assets/title-no-buttons.webp" width="1536" height="864" alt="バウムガルテン王国の継承戦">
+      <picture>
+        <source media="(orientation: portrait)" srcset="./src/assets/title-portrait.png" type="image/png">
+        <img src="./src/assets/title-no-buttons.webp" width="1536" height="864" alt="バウムガルテン王国の継承戦">
+      </picture>
       <span id="title-enter-hint">画面をタップして進む</span>
     </button>
   </main>`;

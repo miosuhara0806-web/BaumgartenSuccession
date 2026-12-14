@@ -57,6 +57,7 @@
   background: transparent;
   color: #e5d0a2;
 }
+.title-enter picture { display: grid; justify-items: center; width: 100%; }
 .title-enter img {
   display: block;
   width: min(100%, 1536px, calc((100dvh - 72px) * 16 / 9));
@@ -64,6 +65,15 @@
 }
 .title-enter span { padding: 4px 12px; font-size: .85rem; letter-spacing: .12em; }
 .title-enter:focus-visible { outline-offset: -5px; }
+@media (orientation: portrait) {
+  .title-enter { grid-template-rows: minmax(0, auto); gap: 0; padding: 0; }
+  .title-enter img {
+    width: auto;
+    max-width: 100%;
+    max-height: 100dvh;
+  }
+  #title-enter-hint { display: none; }
+}
 
 .title-entry.title-page {
   display: grid;

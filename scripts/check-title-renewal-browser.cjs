@@ -22,6 +22,30 @@ async function saves(page) {
   });
 }
 
+async function verifyIllustration(page, portrait) {
+  const art = action(page, 'title-enter').locator('img');
+  const file = portrait ? 'title-portrait.png' : 'title-no-buttons.webp';
+  await page.waitForFunction(file => {
+    const img = document.querySelector('.title-enter img');
+    return img?.complete && img.naturalWidth > 0 && new URL(img.currentSrc).pathname.endsWith('/' + file);
+  }, file);
+  const image = await art.evaluate(async img => {
+    await img.decode();
+    const box = img.getBoundingClientRect();
+    return {
+      naturalRatio: img.naturalWidth / img.naturalHeight,
+      ratio: box.width / box.height,
+      viewportWidth: innerWidth,
+      width: box.width,
+      visible: box.left >= -1 && box.right <= innerWidth + 1 && box.top >= -1 && box.bottom <= innerHeight + 1,
+    };
+  });
+  assert.ok(image.visible && Math.abs(image.ratio - image.naturalRatio) < .002, JSON.stringify(image));
+  assert.equal(image.naturalRatio < 1, portrait);
+  assert.equal(await page.locator('#title-enter-hint').isVisible(), !portrait);
+  if (portrait && image.viewportWidth === 390) assert.ok(image.width >= 389, JSON.stringify(image));
+}
+
 async function verifyViewport(browser, name, viewport, mobile, completed) {
   const context = await browser.newContext({
     viewport, isMobile: mobile, hasTouch: mobile, reducedMotion: mobile ? 'reduce' : 'no-preference',
@@ -35,20 +59,21 @@ async function verifyViewport(browser, name, viewport, mobile, completed) {
     });
     await page.goto(url);
     const enter = action(page, 'title-enter');
-    const art = enter.locator('img');
-    const image = await art.evaluate(async img => {
-      await img.decode();
-      const box = img.getBoundingClientRect();
-      return {
-        native: [img.naturalWidth, img.naturalHeight],
-        ratio: box.width / box.height,
-        visible: box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight,
-      };
-    });
-    assert.deepEqual(image.native, [1536, 864]);
-    assert.ok(image.visible && Math.abs(image.ratio - 16 / 9) < .002, JSON.stringify(image));
+    await verifyIllustration(page, mobile);
     assert.equal(await page.locator('h1, .app-header').count(), 0);
     await page.screenshot({path: path.join(output, `${name}-illustration.png`)});
+    if (mobile) {
+      const landscape = {width: viewport.height, height: viewport.width};
+      await page.setViewportSize(landscape);
+      await verifyIllustration(page, false);
+      await page.screenshot({path: path.join(output, 'mobile-landscape-illustration.png')});
+      await enter.tap();
+      await page.locator('.title-page h1').waitFor();
+      await action(page, 'title-illustration').tap();
+      await verifyIllustration(page, false);
+      await page.setViewportSize(viewport);
+      await verifyIllustration(page, true);
+    }
     if (mobile) {
       await enter.tap();
       assert.equal(await page.locator('.title-entry').evaluate(el => el.getAnimations().length), 0);
